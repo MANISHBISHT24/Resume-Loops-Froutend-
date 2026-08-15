@@ -2,5 +2,5 @@
 // (e.g. Render/Railway), then rebuild with `ng build --configuration production`.
 export const environment = {
   production: true,
-  apiBaseUrl: 'https://resume-loop-backend-h16k.onrender.com'
+  apiBaseUrl: 'https://resume-loop-backend-h16k.onrender.com/api'
 };
