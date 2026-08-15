@@ -1,0 +1,67 @@
+<div class="page">
+  <div class="banner error" *ngIf="error">
+    Couldn't reach the backend at localhost:3000. Make sure the API server is running (<code>npm run dev</code> in resume-loop-backend).
+  </div>
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Hi Ada Lovelace 👋</h1>
+      <p class="page-subtitle">Here is where everything stands today.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" (click)="showTrackModal = true">Track an application</button>
+      <button class="btn btn-primary" [disabled]="creatingResume" (click)="createResume()">
+        {{ creatingResume ? 'Creating…' : '+ New resume' }}
+      </button>
+    </div>
+  </div>
+
+  <app-track-application-modal
+    *ngIf="showTrackModal"
+    (close)="showTrackModal = false"
+    (created)="onApplicationCreated()"
+  ></app-track-application-modal>
+
+  <div class="stats-grid">
+    <div class="card stat-card" *ngFor="let stat of stats">
+      <div class="stat-value">{{ stat.value }}</div>
+      <div class="stat-label">{{ stat.label }}</div>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <div class="card panel">
+      <div class="panel-header">
+        <h3>Recent documents</h3>
+        <a routerLink="/documents" class="link">View all</a>
+      </div>
+      <div class="doc-row" *ngFor="let doc of documents" [routerLink]="['/documents', doc.id]">
+        <div class="doc-icon">📄</div>
+        <div class="doc-info">
+          <div class="doc-title">{{ doc.title }}</div>
+          <div class="doc-meta">{{ doc.templateLabel }} · updated {{ doc.updatedAt.split(',')[0] }}</div>
+        </div>
+        <div class="chevron">›</div>
+      </div>
+    </div>
+
+    <div class="card panel">
+      <div class="panel-header">
+        <h3>Application pipeline</h3>
+        <a routerLink="/applications" class="link">Manage</a>
+      </div>
+      <div class="stage-row" *ngFor="let entry of pipeline">
+        <span class="dot" [style.background]="stageColors[entry.stage]"></span>
+        <span class="stage-name">{{ entry.stage }}</span>
+        <div class="bar-track">
+          <div
+            class="bar-fill"
+            [style.width.%]="percentFor(entry.stage)"
+            [style.background]="stageColors[entry.stage]"
+          ></div>
+        </div>
+        <span class="stage-count">{{ entry.count }}</span>
+      </div>
+    </div>
+  </div>
+</div>

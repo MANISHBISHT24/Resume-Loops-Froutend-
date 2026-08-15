@@ -1,0 +1,55 @@
+<div class="page">
+  <div class="banner error" *ngIf="error">
+    Couldn't reach the backend at localhost:3000. Make sure the API server is running (<code>npm run dev</code> in resume-loop-backend).
+  </div>
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Documents</h1>
+      <p class="page-subtitle">Every resume, CV and cover letter you are working on.</p>
+    </div>
+    <button class="btn btn-primary" (click)="createDocument()">+ New document</button>
+  </div>
+
+  <div class="filters">
+    <input
+      class="search-input"
+      type="text"
+      placeholder="Search"
+      [(ngModel)]="search"
+      (ngModelChange)="onSearchChange()"
+    />
+    <select class="type-select" [(ngModel)]="typeFilter" (ngModelChange)="fetchDocuments()">
+      <option>All types</option>
+      <option value="resume">resume</option>
+      <option value="cv">cv</option>
+      <option value="cover-letter">cover-letter</option>
+    </select>
+  </div>
+
+  <div class="doc-grid" *ngIf="!loading">
+    <div
+      class="card doc-card"
+      *ngFor="let doc of documents"
+      [routerLink]="['/documents', doc.id]"
+    >
+      <div class="doc-card-top">
+        <div class="doc-icon">📄</div>
+        <div class="doc-card-menu">⋮</div>
+      </div>
+      <div class="doc-card-title">{{ doc.title }}</div>
+      <div class="doc-tags">
+        <span class="tag" *ngFor="let tag of doc.tags">{{ tag }}</span>
+      </div>
+      <div class="doc-card-updated">Updated {{ doc.updatedAt }}</div>
+    </div>
+  </div>
+
+  <div class="empty-state" *ngIf="!loading && documents.length === 0">
+    No documents match your search.
+  </div>
+
+  <div class="empty-state" *ngIf="loading">
+    Loading documents…
+  </div>
+</div>
