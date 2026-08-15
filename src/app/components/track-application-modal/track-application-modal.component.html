@@ -1,0 +1,36 @@
+<div class="modal-backdrop" (click)="dismiss()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Track application</h3>
+      <button class="close-btn" (click)="dismiss()">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="banner error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+      <label class="field-label">Company</label>
+      <input type="text" class="text-input" [(ngModel)]="company" placeholder="e.g. Figma" />
+
+      <label class="field-label">Role</label>
+      <input type="text" class="text-input" [(ngModel)]="role" placeholder="e.g. Product Engineer" />
+
+      <label class="field-label">Stage</label>
+      <select class="text-input" [(ngModel)]="stage">
+        <option *ngFor="let s of stages" [value]="s">{{ s }}</option>
+      </select>
+
+      <label class="field-label">Linked document (optional)</label>
+      <select class="text-input" [(ngModel)]="linkedDocumentId">
+        <option value="">None</option>
+        <option *ngFor="let doc of documents" [value]="doc.id">{{ doc.title }}</option>
+      </select>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="dismiss()">Cancel</button>
+      <button class="btn btn-primary" [disabled]="submitting" (click)="submit()">
+        {{ submitting ? 'Saving…' : 'Track application' }}
+      </button>
+    </div>
+  </div>
+</div>

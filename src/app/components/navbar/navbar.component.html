@@ -1,0 +1,25 @@
+<header class="navbar">
+  <div class="navbar-inner">
+    <a routerLink="/dashboard" class="brand">Resume Loop</a>
+
+    <nav class="nav-links">
+      <a
+        *ngFor="let link of links"
+        [routerLink]="link.path"
+        routerLinkActive="active"
+        class="nav-link">
+        {{ link.label }}
+      </a>
+    </nav>
+
+    <div class="user-menu" (click)="toggleMenu()">
+      <div class="avatar">{{ initials }}</div>
+      <span class="user-name">{{ auth.currentUser?.name }}</span>
+      <span class="chevron">⌄</span>
+
+      <div class="dropdown" *ngIf="menuOpen" (click)="$event.stopPropagation()">
+        <button class="dropdown-item" (click)="logout()">Sign out</button>
+      </div>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,119 @@
+<div class="page">
+  <div class="banner error" *ngIf="error">
+    Couldn't reach the backend at localhost:3000, or this document doesn't exist. Make sure the API server is running (<code>npm run dev</code> in resume-loop-backend).
+  </div>
+
+  <div class="empty-state" *ngIf="loading">Loading document…</div>
+
+  <ng-container *ngIf="!loading && document as document">
+    <div class="page-header">
+      <div>
+        <a routerLink="/documents" class="back-link">← Back</a>
+        <h1 class="page-title">{{ document.title }}</h1>
+        <p class="page-subtitle">
+          {{ document.type }} · {{ document.templateLabel }} · updated {{ document.updatedAt }}
+        </p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-secondary" (click)="openSettings()">⚙ Settings</button>
+        <button class="btn btn-secondary" (click)="printView()">🖶 Print view</button>
+        <button class="btn btn-primary" (click)="exportDocument()">⬇ Export</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab" [class.active]="activeTab === 'editor'" (click)="activeTab = 'editor'">Editor</button>
+      <button class="tab" [class.active]="activeTab === 'versions'" (click)="activeTab = 'versions'">Versions (1)</button>
+      <button class="tab" [class.active]="activeTab === 'sharing'" (click)="activeTab = 'sharing'">Sharing (1)</button>
+      <button class="tab" [class.active]="activeTab === 'exports'" (click)="activeTab = 'exports'">Exports (0)</button>
+    </div>
+
+    <div class="editor-layout" *ngIf="activeTab === 'editor'">
+      <div class="editor-column">
+        <div class="add-section-row">
+          <input
+            type="text"
+            class="add-section-input"
+            placeholder="Add a section"
+            [(ngModel)]="newSectionName"
+            (keyup.enter)="addSection()"
+          />
+          <button class="add-section-btn" (click)="addSection()">+</button>
+        </div>
+
+        <div class="card section-card" *ngFor="let section of document.sections">
+          <div class="section-header">
+            <span class="drag-handle">⠿</span>
+            <span class="section-heading-label">{{ section.heading }}</span>
+            <span class="section-count">{{ section.bullets.length }} item(s)</span>
+          </div>
+
+          <label class="field-label">Heading</label>
+          <input
+            type="text"
+            class="text-input"
+            [(ngModel)]="section.heading"
+            (ngModelChange)="onSectionChanged(section)"
+          />
+
+          <div class="bullet-row" *ngFor="let bullet of section.bullets; let i = index">
+            <span class="drag-handle">⠿</span>
+            <textarea
+              class="bullet-input"
+              rows="1"
+              [(ngModel)]="section.bullets[i]"
+              (ngModelChange)="onSectionChanged(section)"
+            ></textarea>
+            <button class="delete-btn" (click)="removeBullet(section, i)">🗑</button>
+          </div>
+
+          <div class="section-footer">
+            <button class="add-bullet-btn" (click)="addBullet(section)">+ Add bullet</button>
+            <button class="delete-section-btn" (click)="deleteSection(section.id)">🗑 Delete section</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-column">
+        <div class="resume-preview print-target">
+          <h2 class="preview-name">Ada <span class="accent">Lovelace</span></h2>
+          <p class="preview-jobtitle">{{ document.title.toUpperCase() }}</p>
+          <p class="preview-email" *ngIf="document.email">{{ document.email }}</p>
+
+          <div class="preview-section" *ngFor="let section of document.sections">
+            <h3 class="preview-heading">{{ section.heading.toUpperCase() }}</h3>
+            <ul>
+              <li *ngFor="let bullet of section.bullets">{{ bullet }}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="placeholder-tab" *ngIf="activeTab !== 'editor'">
+      Nothing to show here yet.
+    </div>
+  </ng-container>
+
+  <div class="modal-backdrop" *ngIf="showSettings" (click)="showSettings = false">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Document settings</h3>
+        <button class="close-btn" (click)="showSettings = false">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label">Title</label>
+        <input type="text" class="text-input" [(ngModel)]="settingsTitle" />
+
+        <label class="field-label">Template</label>
+        <input type="text" class="text-input" [(ngModel)]="settingsTemplateLabel" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="showSettings = false">Cancel</button>
+        <button class="btn btn-primary" [disabled]="savingSettings" (click)="saveSettings()">
+          {{ savingSettings ? 'Saving…' : 'Save' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

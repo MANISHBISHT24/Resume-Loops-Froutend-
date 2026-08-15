@@ -1,0 +1,53 @@
+<div class="page">
+  <div class="banner error" *ngIf="error">
+    Couldn't reach the backend at localhost:3000. Make sure the API server is running (<code>npm run dev</code> in resume-loop-backend).
+  </div>
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Templates</h1>
+      <p class="page-subtitle">Pick a look, then build a document on top of it.</p>
+    </div>
+    <button class="btn btn-primary">+ New template</button>
+  </div>
+
+  <div class="template-grid">
+    <div class="card template-card" *ngFor="let tpl of templates">
+      <div class="template-top-bar" [style.background]="tpl.accentColor"></div>
+      <div class="template-body">
+        <div class="template-header">
+          <span class="template-name">{{ tpl.name }}</span>
+          <span class="template-menu">⋮</span>
+        </div>
+        <span class="tag">{{ tpl.style }}</span>
+
+        <div class="preview" [class.sidebar]="tpl.style === 'sidebar'">
+          <div
+            class="preview-sidebar"
+            *ngIf="tpl.style === 'sidebar'"
+            [style.background]="'#1a1f20'"
+          >
+            <span class="preview-avatar" [style.borderColor]="tpl.accentColor"></span>
+            <span class="preview-line short"></span>
+            <span class="preview-line"></span>
+            <span class="preview-line"></span>
+          </div>
+          <div class="preview-main">
+            <span class="preview-name" [style.color]="tpl.accentColor">Your Name</span>
+            <span class="preview-line"></span>
+            <span class="preview-line"></span>
+            <span class="preview-line short"></span>
+          </div>
+        </div>
+
+        <button
+          class="btn btn-primary full-width"
+          [disabled]="creatingId === tpl.id"
+          (click)="useTemplate(tpl)"
+        >
+          {{ creatingId === tpl.id ? 'Creating…' : 'Use this template' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
